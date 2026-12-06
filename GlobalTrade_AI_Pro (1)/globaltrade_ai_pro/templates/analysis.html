@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}AI Fraud Check{% endblock %}
+{% block content %}
+{% set lvl = 'low' if order.risk_score < 30 else ('medium' if order.risk_score < 55 else ('high' if order.risk_score < 80 else 'critical')) %}
+{% set color = '#22c55e' if lvl == 'low' else ('#f59e0b' if lvl == 'medium' else '#ef4444') %}
+<div class="grid g2">
+  <div class="card center">
+    <h2>🛡 AI Fraud Check in Progress...</h2>
+    <p class="muted">Our deep learning models analyse your transaction for security and safety.</p>
+    <ul class="steps" style="text-align:left;max-width:340px;margin:auto" id="steps">
+      <li>Fetching transaction details</li>
+      <li>Analyzing with Autoencoder (Anomaly Check)</li>
+      <li>Classifying with DNN Model</li>
+      <li>Calculating risk score</li>
+    </ul>
+  </div>
+  <div class="card hidden" id="result">
+    <h2 class="center">Transaction Risk Analysis</h2>
+    <div class="gauge">
+      <svg width="190" height="190" viewBox="0 0 120 120">
+        <circle cx="60" cy="60" r="50" fill="none" stroke="#2e2a63" stroke-width="12"/>
+        <circle cx="60" cy="60" r="50" fill="none" stroke="{{ color }}" stroke-width="12" stroke-linecap="round"
+                stroke-dasharray="{{ (order.risk_score / 100 * 314) | round(1) }} 314"/>
+      </svg>
+      <div class="num"><b>{{ order.risk_score }}</b><span class="muted">/ 100</span></div>
+    </div>
+    <p class="center"><span class="pill {{ lvl }}">{{ lvl | capitalize }} Risk</span></p>
+    <div class="row small"><span>Anomaly Score (Autoencoder)</span><b>{{ '%.2f' | format(order.anomaly_score) }}</b></div>
+    <div class="row small"><span>DNN Suspicious Score</span><b>{{ '%.2f' | format(order.dnn_score) }}</b></div>
+    <div class="row small"><span>Final Risk Score</span><b>{{ order.risk_score }}</b></div>
+    {% if order.status == 'approved' %}
+    <div class="success"><b>✔ Order Placed Successfully!</b><br>Your transaction looks safe. We've confirmed your order.
+      <br><br><a class="btn small outline" href="{{ url_for('order_detail', txn=order.txn_id) }}">View Order</a></div>
+    {% else %}
+    <div class="hold"><b>⏳ Order held for manual review</b><br>Your order {{ order.txn_id }} needs a quick check by our team before it is confirmed.
+      <br><br><a class="btn small outline" href="{{ url_for('order_detail', txn=order.txn_id) }}">View Order</a></div>
+    {% endif %}
+  </div>
+</div>
+<script>
+  const li = document.querySelectorAll('#steps li'); let i = 0;
+  const t = setInterval(() => {
+    if (i < li.length) { li[i++].classList.add('done'); }
+    else { clearInterval(t); document.getElementById('result').classList.remove('hidden'); }
+  }, 650);
+</script>
+{% endblock %}

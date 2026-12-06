@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Admin - GlobalTrade AI Pro{% endblock %}
+{% block content %}
+{% set ep = request.endpoint %}
+<div class="admin" style="margin:-24px -20px">
+  <aside class="side">
+    <div class="small muted" style="padding:6px 12px">ADMIN PANEL</div>
+    <a href="{{ url_for('admin_dashboard') }}" class="{{ 'active' if ep == 'admin_dashboard' }}">📊 Dashboard</a>
+    <a href="{{ url_for('admin_transactions') }}" class="{{ 'active' if ep == 'admin_transactions' }}">🧾 Transactions</a>
+    <a href="{{ url_for('admin_flagged') }}" class="{{ 'active' if ep == 'admin_flagged' }}">🚩 Flagged</a>
+    <a href="{{ url_for('admin_users') }}" class="{{ 'active' if ep == 'admin_users' }}">👥 Users</a>
+    <a href="{{ url_for('admin_model') }}" class="{{ 'active' if ep == 'admin_model' }}">🧠 Fraud Models</a>
+  </aside>
+  <main class="main">{% block admin %}{% endblock %}</main>
+</div>
+{% endblock %}

@@ -1,0 +1,9 @@
+{% extends "admin/base.html" %}
+{% block admin %}
+<h1>Users</h1>
+<div class="card"><table>
+  <tr><th>Username</th><th>Email</th><th>Role</th><th>Joined</th><th>Orders</th><th>Avg risk</th></tr>
+  {% for u in rows %}<tr><td>{{ u.username }}</td><td>{{ u.email }}</td><td>{{ u.role }}</td><td>{{ u.created_at[:10] }}</td>
+    <td>{{ u.orders }}</td><td>{{ u.avg_risk | int }}</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

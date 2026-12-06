@@ -1,0 +1,22 @@
+{% extends "admin/base.html" %}
+{% block admin %}
+<h1>🧠 Fraud Models</h1>
+<div class="grid g2">
+  <div class="card"><h3>Architecture</h3>
+    <p><b>Autoencoder</b> (anomaly detection): 4 → 8 → 2 → 8 → 4, trained on <i>normal</i> orders only. High reconstruction error = unusual order.</p>
+    <p><b>DNN classifier</b>: 4 → 32 → 16 → 1 (sigmoid), trained on normal + suspicious examples.</p>
+    <p><b>Final risk</b> = 100 × (0.4 × anomaly score + 0.6 × DNN score)</p>
+    <p class="muted small">Inputs: amount, quantity, account age (days), orders in last 24h.</p></div>
+  <div class="card"><h3>Evaluation (held-out test set)</h3>
+    {% for k, v in metrics.items() %}<div class="row small"><span class="muted">{{ k.replace('_', ' ') }}</span><b>{{ v }}</b></div>{% endfor %}
+    <p class="muted small">⚠ Synthetic data: these numbers do not prove real-world fraud detection performance.</p>
+    <form method="post"><button class="btn small outline" type="submit">Retrain models</button></form></div>
+</div>
+<div class="card" style="margin-top:18px"><h3>Risk score → action</h3>
+  <table><tr><th>Risk score</th><th>System action</th></tr>
+    <tr><td>0–29</td><td>Order processing</td></tr>
+    <tr><td>30–54</td><td>Additional verification (proposed; current app approves these)</td></tr>
+    <tr><td>55–79</td><td>Admin manual review</td></tr>
+    <tr><td>80–100</td><td>Order hold + enhanced verification</td></tr></table>
+  <p class="muted small">Current application uses {{ threshold }} as the manual-review threshold.</p></div>
+{% endblock %}

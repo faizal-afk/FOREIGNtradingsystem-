@@ -1,0 +1,31 @@
+{% extends "admin/base.html" %}
+{% block admin %}
+{% set lvl = 'low' if order.risk_score < 30 else ('medium' if order.risk_score < 55 else ('high' if order.risk_score < 80 else 'critical')) %}
+<h1>Transaction {{ order.txn_id }}</h1>
+<p><span class="pill {{ order.status }}">{{ order.status.replace('_', ' ') | title }}</span>
+  <span class="muted small">&nbsp; {{ order.username }} ({{ order.email }}) &middot; {{ order.created_at }}</span></p>
+<div class="grid g2">
+  <div class="card"><h3>Model output</h3>
+    <div class="row"><span>Final risk score</span><b class="risk {{ lvl }}">{{ order.risk_score }} / 100 ({{ lvl | capitalize }})</b></div>
+    <div class="row"><span>Autoencoder anomaly score</span><b>{{ '%.3f' | format(order.anomaly_score) }}</b></div>
+    <div class="row"><span>DNN suspicious score</span><b>{{ '%.3f' | format(order.dnn_score) }}</b></div>
+    <div class="row"><span>Proposed action</span><b>{{ order.action }}</b></div>
+    <h3 style="margin-top:16px">Why was it flagged?</h3>
+    <ul>{% for r in reasons %}<li>{{ r }}</li>{% endfor %}</ul>
+    <p class="muted small">Reasons are simple rule-based hints for the admin; the score itself comes from the neural networks.</p></div>
+  <div class="card"><h3>Transaction data used by the models</h3>
+    <div class="row"><span>Amount</span><b>{{ order.total | inr }}</b></div>
+    <div class="row"><span>Quantity</span><b>{{ order.quantity }}</b></div>
+    <div class="row"><span>Account age</span><b>{{ order.account_age_days }} days</b></div>
+    <div class="row"><span>Orders in last 24h</span><b>{{ order.orders_last_24h }}</b></div>
+    <h3 style="margin-top:16px">Items</h3>
+    {% for it in items %}<div class="row small"><span>{{ it.emoji }} {{ it.name }} × {{ it.quantity }}</span><span>{{ (it.price * it.quantity) | inr }}</span></div>{% endfor %}
+    <p class="muted small">Ship to: {{ order.address }}</p>
+    {% if order.status == 'pending_review' %}
+    <form method="post" action="{{ url_for('admin_decision', txn=order.txn_id) }}" style="display:flex;gap:8px">
+      <button class="btn green" name="decision" value="approve">Approve</button>
+      <button class="btn red" name="decision" value="reject">Reject</button></form>
+    {% elif order.decided_by %}<p class="muted">Decision by <b>{{ order.decided_by }}</b> at {{ order.decided_at }}.</p>{% endif %}
+  </div>
+</div>
+{% endblock %}

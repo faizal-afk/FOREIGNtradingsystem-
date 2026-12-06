@@ -1,0 +1,12 @@
+{
+  "data": "synthetic demo data",
+  "train_rows": 5200,
+  "test_rows": 1300,
+  "dnn_accuracy": 0.9985,
+  "combined_accuracy": 0.9969,
+  "combined_precision": 1.0,
+  "combined_recall": 0.9867,
+  "combined_f1": 0.9933,
+  "autoencoder_ref_error": 1.787038,
+  "review_threshold": 55
+}

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% from "_macros.html" import product_card %}
+{% block title %}Products - GlobalTrade AI Pro{% endblock %}
+{% block content %}
+<h1>Global Products</h1>
+<p class="muted">Explore authentic products from around the world</p>
+<form class="filters" method="get">
+  <input type="text" name="q" placeholder="Search products, brands, countries..." value="{{ q }}">
+  <select name="country"><option value="">All Countries</option>
+    {% for c in countries %}<option {{ 'selected' if c == country }}>{{ c }}</option>{% endfor %}</select>
+  <select name="category"><option value="">All Categories</option>
+    {% for c in categories %}<option {{ 'selected' if c == category }}>{{ c }}</option>{% endfor %}</select>
+  <button class="btn" type="submit">Search</button>
+</form>
+
+<form method="get" action="{{ url_for('compare') }}" id="cmpform">
+  <div class="grid g4">{% for p in products %}{{ product_card(p, compare=True) }}{% else %}
+    <p class="muted">No products found.</p>{% endfor %}</div>
+  <p style="margin-top:18px"><button class="btn outline" type="submit">⚖ Compare selected (max 3)</button></p>
+</form>
+<script>
+  // allow max 3 compare checkboxes
+  document.querySelectorAll('#cmpform input[type=checkbox]').forEach(cb => cb.addEventListener('change', () => {
+    if (document.querySelectorAll('#cmpform input[type=checkbox]:checked').length > 3) {
+      cb.checked = false; alert('You can compare up to 3 products.');
+    }
+  }));
+</script>
+{% endblock %}

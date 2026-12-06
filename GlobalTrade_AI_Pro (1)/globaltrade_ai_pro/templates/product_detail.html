@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% from "_macros.html" import product_card %}
+{% block title %}{{ p.name }}{% endblock %}
+{% block content %}
+<p class="muted small"><a href="{{ url_for('products') }}">Products</a> › {{ p.category }} › {{ p.name }}</p>
+<div class="grid g2">
+  <div class="pimg big card">{{ p.emoji }}</div>
+  <div>
+    <h1>{{ p.name }}</h1>
+    <p>{{ p.flag }} {{ p.country }} &middot; <span class="muted">{{ p.brand }}</span></p>
+    <p class="rating">★ {{ p.rating }} <span class="muted">({{ '{:,}'.format(p.reviews) }} reviews)</span></p>
+    <p><span class="price" style="font-size:2rem">{{ p.price | inr }}</span><span class="old">{{ p.old_price | inr }}</span>
+       <span class="off">{{ ((p.old_price - p.price) * 100 / p.old_price) | round | int }}% OFF</span></p>
+    <p class="muted">{{ p.description }}</p>
+    <ul>{% for f in features %}<li>{{ f }}</li>{% endfor %}</ul>
+    <form method="post" action="{{ url_for('cart_add', pid=p.id) }}">
+      <p>Quantity: <input class="qty" type="number" name="quantity" value="1" min="1" max="100"></p>
+      <button class="btn" type="submit">Add to Cart</button>
+      <button class="btn outline" type="submit" name="buy_now" value="1">Buy Now</button>
+    </form>
+    <p class="muted small">Tip: ordering a very large quantity (or from a brand-new account) triggers the AI fraud check.</p>
+  </div>
+</div>
+<h2 style="margin-top:34px">🤖 Similar products (AI recommendation)</h2>
+<div class="grid g4">{% for s in similar %}{{ product_card(s) }}{% endfor %}</div>
+{% endblock %}
