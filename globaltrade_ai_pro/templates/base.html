@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}GlobalTrade AI Pro{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<div class="orbs"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div></div>
+<header class="nav">
+  <a class="logo" href="{{ url_for('home') }}">🌐 GlobalTrade <span>AI Pro</span></a>
+  <nav class="links">
+    <a href="{{ url_for('home') }}">Home</a>
+    <a href="{{ url_for('products') }}">Products</a>
+    <a href="{{ url_for('compare') }}">Compare</a>
+    <a href="{{ url_for('recommend') }}">AI Recommend</a>
+    {% if user %}<a href="{{ url_for('orders') }}">Orders</a>{% endif %}
+    {% if user and user.role == 'admin' %}<a href="{{ url_for('admin_dashboard') }}">Admin</a>{% endif %}
+  </nav>
+  <div class="right">
+    <a href="{{ url_for('cart') }}">🛒<span class="badge">{{ cart_count }}</span></a>
+    {% if user %}
+      <span class="small muted">👤 {{ user.username }}</span>
+      <a class="btn small outline" href="{{ url_for('logout') }}">Logout</a>
+    {% else %}
+      <a class="btn small" href="{{ url_for('login') }}">Login</a>
+    {% endif %}
+  </div>
+</header>
+<div class="container">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for cat, msg in messages %}<div class="flash {{ cat }}">{{ msg }}</div>{% endfor %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</div>
+<footer>GlobalTrade AI Pro &middot; demo project &middot; fraud models trained on synthetic data</footer>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{% macro product_card(p, compare=False) %}
+<div class="card pcard">
+  <a href="{{ url_for('product_detail', pid=p.id) }}"><div class="pimg">{{ p.emoji }}</div></a>
+  <h4><a href="{{ url_for('product_detail', pid=p.id) }}" style="color:inherit">{{ p.name }}</a></h4>
+  <div class="country">{{ p.flag }} {{ p.country }}</div>
+  <div class="rating">★ {{ p.rating }} <span class="muted">({{ '{:,}'.format(p.reviews) }})</span></div>
+  <div><span class="price">{{ p.price | inr }}</span><span class="old">{{ p.old_price | inr }}</span></div>
+  {% if compare %}<label class="cmp"><input type="checkbox" name="ids" value="{{ p.id }}"> Compare</label>{% endif %}
+  <form method="post" action="{{ url_for('cart_add', pid=p.id) }}">
+    <button class="btn block small" type="submit">🛒 Add to Cart</button>
+  </form>
+</div>
+{% endmacro %}

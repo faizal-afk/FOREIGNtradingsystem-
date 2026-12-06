@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Register{% endblock %}
+{% block content %}
+<form method="post" class="card form">
+  <h2>Create account</h2>
+  <label>Username</label><input name="username" required minlength="3">
+  <label>Email</label><input type="email" name="email" required>
+  <label>Password (min 6 chars)</label><input type="password" name="password" required minlength="6">
+  <p><button class="btn block" type="submit">Register</button></p>
+  <p class="muted small">Note: brand-new accounts have an account age of 0 days, so large orders from them look riskier to the fraud model.</p>
+</form>
+{% endblock %}

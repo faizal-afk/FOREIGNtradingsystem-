@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Checkout{% endblock %}
+{% block content %}
+<h1>Checkout</h1>
+<form method="post" action="{{ url_for('place_order') }}" class="grid g2" style="grid-template-columns:2fr 1fr">
+  <div class="card">
+    <h3>Shipping address</h3>
+    <textarea name="address" rows="3" style="width:100%" placeholder="House no, street, city, state, PIN" required></textarea>
+    <h3 style="margin-top:22px">Payment</h3>
+    <p class="muted small">Demo project: no real payment is taken. After you place the order, the AI fraud check runs automatically.</p>
+  </div>
+  <div class="card">
+    <h3>Order Summary</h3>
+    {% for it in items %}<div class="row small"><span>{{ it.product.emoji }} {{ it.product.name }} × {{ it.quantity }}</span><span>{{ it.subtotal | inr }}</span></div>{% endfor %}
+    <div class="row"><span>Price ({{ qty }} items)</span><span>{{ total | inr }}</span></div>
+    <div class="row"><span>Shipping</span><span>₹0</span></div>
+    <div class="row total"><span>Total Amount</span><span>{{ total | inr }}</span></div>
+    <button class="btn block" type="submit">Place Order</button>
+  </div>
+</form>
+{% endblock %}

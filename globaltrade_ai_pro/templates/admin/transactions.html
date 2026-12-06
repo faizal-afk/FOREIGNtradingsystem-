@@ -1,0 +1,20 @@
+{% extends "admin/base.html" %}
+{% block admin %}
+<h1>{{ title }}</h1>
+<div class="card" style="overflow:auto"><table>
+  <tr><th>Txn ID</th><th>User</th><th>Amount</th><th>Qty</th><th>Risk Score</th><th>Status</th><th>Action</th></tr>
+  {% for o in rows %}{% set lvl = 'low' if o.risk_score < 30 else ('medium' if o.risk_score < 55 else ('high' if o.risk_score < 80 else 'critical')) %}
+  <tr>
+    <td><a href="{{ url_for('admin_transaction', txn=o.txn_id) }}">{{ o.txn_id }}</a></td>
+    <td>{{ o.username }}</td><td>{{ o.total | inr }}</td><td>{{ o.quantity }}</td>
+    <td class="risk {{ lvl }}">{{ o.risk_score }}</td>
+    <td><span class="pill {{ o.status }}">{{ o.status.replace('_', ' ') | title }}</span></td>
+    <td>{% if o.status == 'pending_review' %}
+      <form method="post" action="{{ url_for('admin_decision', txn=o.txn_id) }}" style="display:flex;gap:6px">
+        <button class="btn small green" name="decision" value="approve">Approve</button>
+        <button class="btn small red" name="decision" value="reject">Reject</button></form>
+      {% elif o.decided_by %}<span class="muted small">by {{ o.decided_by }}</span>{% endif %}</td>
+  </tr>
+  {% else %}<tr><td colspan="7" class="muted">Nothing here.</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

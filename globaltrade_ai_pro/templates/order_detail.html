@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Order {{ order.txn_id }}{% endblock %}
+{% block content %}
+<h1>Order {{ order.txn_id }}</h1>
+<p><span class="pill {{ order.status }}">{{ order.status.replace('_', ' ') | title }}</span>
+   <span class="muted small">&nbsp; placed {{ order.created_at }}</span></p>
+<div class="card">
+  <table><tr><th>Product</th><th>Price</th><th>Qty</th><th>Subtotal</th></tr>
+  {% for it in items %}<tr><td>{{ it.emoji }} {{ it.name }}</td><td>{{ it.price | inr }}</td><td>{{ it.quantity }}</td>
+    <td>{{ (it.price * it.quantity) | inr }}</td></tr>{% endfor %}</table>
+  <div class="row total"><span>Total</span><span>{{ order.total | inr }}</span></div>
+  <p class="muted small">Ship to: {{ order.address }}</p>
+  {% if order.status == 'pending_review' %}<p class="muted">Your order is waiting for admin review. You will see the status here once it is decided.</p>{% endif %}
+  {% if order.status == 'rejected' %}<p class="muted">This order was not approved by our security team.</p>{% endif %}
+</div>
+{% endblock %}

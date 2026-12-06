@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Your Cart{% endblock %}
+{% block content %}
+<h1>🛒 Your Cart</h1>
+{% if items %}
+<div class="grid g2" style="grid-template-columns:2fr 1fr">
+  <div class="card"><table>
+    <tr><th>Product</th><th>Price</th><th>Quantity</th><th>Subtotal</th><th></th></tr>
+    {% for it in items %}<tr>
+      <td>{{ it.product.emoji }} {{ it.product.name }}</td>
+      <td>{{ it.product.price | inr }}</td>
+      <td><form method="post" action="{{ url_for('cart_update', pid=it.product.id) }}" style="display:flex;gap:6px">
+        <input class="qty" type="number" name="quantity" min="0" max="100" value="{{ it.quantity }}">
+        <button class="btn small outline">Update</button></form></td>
+      <td>{{ it.subtotal | inr }}</td>
+      <td><form method="post" action="{{ url_for('cart_remove', pid=it.product.id) }}"><button class="btn small red">✕</button></form></td>
+    </tr>{% endfor %}
+  </table></div>
+  <div class="card">
+    <h3>Order Summary</h3>
+    <div class="row"><span>Items ({{ qty }})</span><span>{{ total | inr }}</span></div>
+    <div class="row"><span>Shipping</span><span>₹0</span></div>
+    <div class="row total"><span>Total</span><span>{{ total | inr }}</span></div>
+    <a class="btn block" href="{{ url_for('checkout') }}">Proceed to Checkout</a>
+  </div>
+</div>
+{% else %}<p class="muted">Your cart is empty. <a href="{{ url_for('products') }}">Browse products</a></p>{% endif %}
+{% endblock %}

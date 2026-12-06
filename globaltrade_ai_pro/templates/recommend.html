@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% from "_macros.html" import product_card %}
+{% block title %}AI Recommendations{% endblock %}
+{% block content %}
+<h1>🤖 AI Recommendations</h1>
+<p class="muted">
+  {% if based_on %}Picked for you using TF-IDF + cosine similarity on products you viewed, carted or bought.
+  {% else %}Browse a few products first and we will personalise this. For now, here are top-rated picks.{% endif %}
+</p>
+<div class="grid g3">{% for p in recs %}{{ product_card(p) }}{% endfor %}</div>
+{% endblock %}

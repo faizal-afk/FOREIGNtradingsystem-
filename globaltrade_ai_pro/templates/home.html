@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% from "_macros.html" import product_card %}
+{% block content %}
+<section class="hero">
+  <div>
+    <span class="tag">AI-Powered International Marketplace</span>
+    <h1>Shop Global<br>Buy Smarter<br>Trade Safely</h1>
+    <p class="muted">Discover foreign products, get AI recommendations and enjoy secure trading with deep learning fraud detection.</p>
+    <p><a class="btn" href="{{ url_for('products') }}">Shop Now</a>
+       <a class="btn outline" href="{{ url_for('recommend') }}">Learn More</a></p>
+    <div class="stats">
+      <div class="stat"><b>{{ stats.products }}+</b><span class="small muted">Global Products</span></div>
+      <div class="stat"><b>{{ stats.countries }}+</b><span class="small muted">Countries</span></div>
+      <div class="stat"><b>AI</b><span class="small muted">Fraud Detection</span></div>
+      <div class="stat"><b>24/7</b><span class="small muted">Secure Trading</span></div>
+    </div>
+  </div>
+  <div class="globe">🌍✈️</div>
+</section>
+<h2>Trending worldwide</h2>
+<div class="grid g4">{% for p in featured %}{{ product_card(p) }}{% endfor %}</div>
+{% endblock %}

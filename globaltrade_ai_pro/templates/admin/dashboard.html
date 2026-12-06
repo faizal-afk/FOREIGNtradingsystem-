@@ -1,0 +1,52 @@
+{% extends "admin/base.html" %}
+{% block admin %}
+<h1>Fraud Intelligence Dashboard</h1>
+<p class="muted">Real-time transaction monitoring with Deep Learning</p>
+<div class="grid g4">
+  <div class="card kpi cyan"><span class="muted small">Total Transactions</span><b>{{ '{:,}'.format(total) }}</b></div>
+  <div class="card kpi red"><span class="muted small">Flagged (High Risk)</span><b>{{ flagged }}</b></div>
+  <div class="card kpi green"><span class="muted small">Model Accuracy*</span><b>{{ (accuracy * 100) | round(1) }}%</b></div>
+  <div class="card kpi"><span class="muted small">Total Order Value</span><b>{{ value | inr }}</b></div>
+</div>
+<p class="muted small">*Measured on synthetic demo data, not real fraud data.</p>
+
+<div class="grid g2" style="margin-top:18px;grid-template-columns:2fr 1fr">
+  <div class="card"><h3>Transaction Risk Trend (last 7 days)</h3>
+    <canvas id="chart" width="700" height="260"></canvas>
+    <span style="color:#22d3ee">■</span> Normal &nbsp; <span style="color:#ec4899">■</span> Suspicious</div>
+  <div class="card"><h3>Fraud Detection Model</h3>
+    <div class="row"><span>Autoencoder (Anomaly)</span><span style="color:var(--green)">✔ Trained</span></div>
+    <div class="row"><span>DNN Classifier</span><span style="color:var(--green)">✔ Trained</span></div>
+    <div class="row"><span>Combined Risk Score</span><span>0 – 100</span></div>
+    <div class="row"><span>Manual review at</span><span>≥ {{ threshold }}</span></div>
+    <div class="row"><span>Pending reviews</span><b>{{ pending }}</b></div>
+    <a class="btn block small" href="{{ url_for('admin_flagged') }}">Review flagged orders</a></div>
+</div>
+
+<div class="card" style="margin-top:18px"><h3>Latest transactions</h3>
+  <table><tr><th>Txn ID</th><th>User</th><th>Amount</th><th>Qty</th><th>Risk</th><th>Status</th></tr>
+  {% for o in latest %}{% set lvl = 'low' if o.risk_score < 30 else ('medium' if o.risk_score < 55 else 'high') %}
+  <tr><td><a href="{{ url_for('admin_transaction', txn=o.txn_id) }}">{{ o.txn_id }}</a></td><td>{{ o.username }}</td>
+    <td>{{ o.total | inr }}</td><td>{{ o.quantity }}</td><td class="risk {{ lvl }}">{{ o.risk_score }}</td>
+    <td><span class="pill {{ o.status }}">{{ o.status.replace('_', ' ') | title }}</span></td></tr>{% endfor %}</table></div>
+
+<script>
+  const d = {{ chart | tojson }};
+  const c = document.getElementById('chart'), g = c.getContext('2d');
+  const W = c.width, H = c.height, P = 34;
+  const max = Math.max(5, ...d.normal, ...d.susp);
+  g.strokeStyle = '#2e2a63'; g.fillStyle = '#9a96c8'; g.font = '12px sans-serif';
+  for (let i = 0; i <= 4; i++) {
+    const y = P + (H - 2 * P) * i / 4; g.beginPath(); g.moveTo(P, y); g.lineTo(W - 10, y); g.stroke();
+    g.fillText(Math.round(max * (4 - i) / 4), 6, y + 4);
+  }
+  const x = i => P + (W - P - 20) * i / (d.days.length - 1), y = v => H - P - (H - 2 * P) * v / max;
+  d.days.forEach((l, i) => g.fillText(l, x(i) - 10, H - 10));
+  function line(arr, col) {
+    g.strokeStyle = col; g.lineWidth = 2.5; g.beginPath();
+    arr.forEach((v, i) => i ? g.lineTo(x(i), y(v)) : g.moveTo(x(i), y(v))); g.stroke();
+    g.fillStyle = col; arr.forEach((v, i) => { g.beginPath(); g.arc(x(i), y(v), 3.5, 0, 7); g.fill(); });
+  }
+  line(d.normal, '#22d3ee'); line(d.susp, '#ec4899');
+</script>
+{% endblock %}

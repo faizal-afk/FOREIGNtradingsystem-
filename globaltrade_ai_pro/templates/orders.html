@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}My Orders{% endblock %}
+{% block content %}
+<h1>My Orders</h1>
+<div class="card"><table>
+  <tr><th>Txn ID</th><th>Date</th><th>Items</th><th>Total</th><th>Status</th></tr>
+  {% for o in orders %}<tr>
+    <td><a href="{{ url_for('order_detail', txn=o.txn_id) }}">{{ o.txn_id }}</a></td><td>{{ o.created_at }}</td>
+    <td>{{ o.quantity }}</td><td>{{ o.total | inr }}</td>
+    <td><span class="pill {{ o.status }}">{{ o.status.replace('_', ' ') | title }}</span></td></tr>
+  {% else %}<tr><td colspan="5" class="muted">No orders yet.</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

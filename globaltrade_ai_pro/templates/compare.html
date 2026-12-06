@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Compare Products{% endblock %}
+{% block content %}
+<h1>⚖ Compare Products</h1>
+<form method="get" class="filters">
+  {% for i in range(3) %}
+  <select name="ids"><option value="">— choose product {{ i + 1 }} —</option>
+    {% for p in all_products %}<option value="{{ p.id }}" {{ 'selected' if ids|length > i and ids[i] == p.id }}>{{ p.name }}</option>{% endfor %}
+  </select>{% endfor %}
+  <button class="btn" type="submit">Compare</button>
+</form>
+{% if selected|length >= 2 %}
+<div class="card" style="overflow:auto"><table>
+  <tr><th></th>{% for p in selected %}<th>{{ p.emoji }} {{ p.name }}</th>{% endfor %}</tr>
+  <tr><td class="muted">Price</td>{% for p in selected %}<td><b>{{ p.price | inr }}</b></td>{% endfor %}</tr>
+  <tr><td class="muted">Discount</td>{% for p in selected %}<td>{{ ((p.old_price - p.price) * 100 / p.old_price) | round | int }}%</td>{% endfor %}</tr>
+  <tr><td class="muted">Origin</td>{% for p in selected %}<td>{{ p.flag }} {{ p.country }}</td>{% endfor %}</tr>
+  <tr><td class="muted">Brand</td>{% for p in selected %}<td>{{ p.brand }}</td>{% endfor %}</tr>
+  <tr><td class="muted">Category</td>{% for p in selected %}<td>{{ p.category }}</td>{% endfor %}</tr>
+  <tr><td class="muted">Rating</td>{% for p in selected %}<td class="rating">★ {{ p.rating }} ({{ '{:,}'.format(p.reviews) }})</td>{% endfor %}</tr>
+  <tr><td class="muted">Features</td>{% for p in selected %}<td>{% for f in p.features.split('|') %}• {{ f }}<br>{% endfor %}</td>{% endfor %}</tr>
+  <tr><td></td>{% for p in selected %}<td>
+    <form method="post" action="{{ url_for('cart_add', pid=p.id) }}"><button class="btn small">Add to Cart</button></form></td>{% endfor %}</tr>
+</table></div>
+{% else %}<p class="muted">Select at least 2 products to compare.</p>{% endif %}
+{% endblock %}
